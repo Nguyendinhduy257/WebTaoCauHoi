@@ -1,0 +1,146 @@
+﻿@model List<WebTaoCauHoi.Models.CauHoi>
+
+@{
+    ViewData["Title"] = "Ngân hàng câu hỏi";
+}
+
+@section Styles {
+    <link href="~/css/GiangVienIndex.css" rel="stylesheet" />
+}
+
+<div class="container-fluid">
+
+    <div class="page-header">
+        <h2>Kho Câu Hỏi (@(Model?.Count ?? 0) câu)</h2>
+
+        <div class="header-actions">
+            <a asp-action="TaoDeThi" class="action-btn">
+                + Nhập thêm
+            </a>
+            <a asp-controller="GiangVien" asp-action="PhanLoaiCauHoi" class="action-btn btn-secondary">
+                🧩 Chuyển phân loại
+            </a>
+
+            <button type="button" id="btnDeleteAll" class="action-btn btn-danger" onclick="submitDeleteForm()">
+                🗑️ Xóa các dòng đã chọn
+            </button>
+        </div>
+    </div>
+
+    <form id="deleteForm" asp-action="XoaNhieuCauHoi" method="post">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th class="check-col">
+                        <input type="checkbox" id="selectAll" />
+                    </th>
+                    <th style="width: 40px;">ID</th>
+
+                    <th style="width: 40%;">Nội dung câu hỏi</th>
+
+                    <th>Các phương án (1=Đúng, 0=Sai)</th>
+
+                    <th style="width: 80px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="check-col">
+                                <input type="checkbox" name="ids" value="@item.Id" class="row-checkbox" />
+                            </td>
+
+                            <td style="vertical-align: top;">@item.Id</td>
+
+                            <td style="vertical-align: top; font-weight: bold; color: #000;">
+                                @item.NoiDungCauHoi
+                            </td>
+
+                            <td style="vertical-align: top;">
+                                <div class="answer-list">
+                                    @if (item.CacDapAn != null && item.CacDapAn.Count > 0)
+                                    {
+                                        foreach (var dapAn in item.CacDapAn)
+                                        {
+                                            // Kiểm tra logic để gán class màu sắc
+                                            <div class="@(dapAn.LaDapAnDung ? "correct" : "wrong")">
+                                                @(dapAn.LaDapAnDung ? "1." : "0.") @dapAn.NoiDung
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span style="color:red; font-style:italic">Không tìm thấy đáp án (Lỗi nhập liệu)</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <td style="vertical-align: top;">
+                                <a asp-action="SuaCauHoi" asp-route-id="@item.Id" style="color: blue; font-size: 14px;">Sửa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding: 20px;">
+                            Chưa có dữ liệu. Hãy nhập thêm câu hỏi!
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+</div>
+
+<script>
+    // 1. Lấy các phần tử cần thiết
+    const selectAllBox = document.getElementById('selectAll');
+    const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+    const btnDelete = document.getElementById('btnDeleteAll');
+    const form = document.getElementById('deleteForm');
+
+    // 2. Sự kiện nút "Chọn tất cả"
+    selectAllBox.addEventListener('change', function() {
+        // Duyệt qua tất cả checkbox con và gán trạng thái giống checkbox tổng
+        rowCheckboxes.forEach(cb => {
+            cb.checked = selectAllBox.checked;
+        });
+        toggleDeleteButton(); // Kiểm tra xem có hiện nút xóa không
+    });
+
+    // 3. Sự kiện khi bấm từng checkbox con
+    rowCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            // Nếu bỏ chọn 1 cái thì bỏ chọn nút "Tất cả"
+            if (!this.checked) {
+                selectAllBox.checked = false;
+            }
+            toggleDeleteButton();
+        });
+    });
+
+    // 4. Hàm ẩn/hiện nút Xóa
+    function toggleDeleteButton() {
+        // Đếm xem có bao nhiêu cái đang được check
+        const count = document.querySelectorAll('.row-checkbox:checked').length;
+
+        if (count > 0) {
+            btnDelete.style.display = 'inline-block'; // Hiện nút
+            btnDelete.innerText = `🗑️ Xóa (${count}) câu đã chọn`; // Cập nhật text
+        } else {
+            btnDelete.style.display = 'none'; // Ẩn nút
+        }
+    }
+
+    // 5. Hàm gửi Form khi bấm nút Xóa
+    function submitDeleteForm() {
+        if (confirm('Bạn có chắc chắn muốn xóa những câu hỏi này không?')) {
+            form.submit();
+        }
+    }
+</script>

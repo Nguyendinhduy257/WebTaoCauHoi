@@ -1,0 +1,15 @@
+﻿body {
+}
+/* Thử làm ô nhập liệu lung linh hơn */
+textarea.form-control {
+    background-color: #f8f9fa; /* Màu xám siêu nhạt */
+    border: 2px solid #0d6efd; /* Viền xanh đậm */
+    color: #2c3e50; /* Chữ màu xanh đen */
+    font-size: 1.1rem; /* Chữ to hơn chút */
+}
+
+    /* Hiệu ứng khi bấm vào */
+    textarea.form-control:focus {
+        background-color: #ffffff; /* Chuyển sang trắng tinh */
+        box-shadow: 0 0 15px rgba(13, 110, 253, 0.3); /* Phát sáng */
+    }

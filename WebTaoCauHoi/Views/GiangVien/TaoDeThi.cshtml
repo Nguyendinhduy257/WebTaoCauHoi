@@ -1,0 +1,61 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Tạo Đề Thi thủ công";
+
+    // THAY ĐỔI 1: Biến kiểm tra xem có phải đang sửa không (Dựa vào ViewBag controller gửi sang)
+    bool laCheDoSua = ViewBag.IdCanSua != null;
+}
+@section Styles {
+    <link href="~/css/TaoDeThi.css" rel="stylesheet" />
+}
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3>@(laCheDoSua ? "Chỉnh sửa câu hỏi" : "Nhập đề thi (Chế độ Giảng viên)")</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <strong>Quy tắc nhập liệu:</strong> <br />
+                - Dòng đầu tiên là Câu hỏi. <br />
+                - Các dòng tiếp theo bắt đầu bằng <b>1.</b> (Đáp án đúng) hoặc <b> 0.</b> (Đáp án sai). <br />
+                - Để sang câu hỏi tiếp theo: <b>Enter 2 lần</b> (Cách 2 dòng liên tiếp).
+            </div>
+
+            @if (ViewBag.Loi != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>⚠️ Lỗi:</strong> @ViewBag.Loi
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-action="@(laCheDoSua ? "CapNhatCauHoi" : "TaoDeThi")" method="post">
+
+                @if (laCheDoSua)
+                {
+                    <input type="hidden" name="id" value="@ViewBag.IdCanSua" />
+                }
+
+                <div class="form-group mb-3">
+                    <lable class=" form-label fw-bold">Khung soạn thảo:</lable>
+
+                    <textarea name="duLieuTho" class="form-control font-monospace" rows="12" placeholder="Ví dụ:
+Thủ đô của Việt Nam là gì?
+1. Hà Nội
+0.Hồ Chí Minh
+0. Đà Nẵng
+
+1 + 1 bằng mấy?
+0. Bằng 3
+1. Bằng 2" required>@ViewBag.DuLieuHienTai</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    @(laCheDoSua ? "Lưu thay đổi" : "Phân tích & Lưu vào kho")
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Cấu hình đề thi";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3>Cấu hình Ma trận đề thi</h3>
+        </div>
+        <div class="card-body">
+            <p>Kho câu hỏi hiện có:</p>
+            <ul>
+                <li>Dễ: <b>@ViewBag.SoDe</b> câu</li>
+                <li>Trung bình: <b>@ViewBag.SoTB</b> câu</li>
+                <li>Khó: <b>@ViewBag.SoKho</b> câu</li>
+            </ul>
+            <hr />
+            <!--Đường dẫn đến View cshtml: XuatDeThi.cshtml-->
+            <form method="post" asp-controller="GiangVien" asp-action="SinhDeThi">
+                <div class="mb-3">
+                    <label>Số câu Dễ cần lấy:</label>
+                    <input type="number" name="slDe" class="form-control" min="0" max="@ViewBag.SoDe" value="0" />
+                </div>
+                <div class="mb-3">
+                    <label>Số câu Trung bình cần lấy:</label>
+                    <input type="number" name="slTB" class="form-control" min="0" max="@ViewBag.SoTB" value="0" />
+                </div>
+                <div class="mb-3">
+                    <label>Số câu Khó cần lấy:</label>
+                    <input type="number" name="slKho" class="form-control" min="0" max="@ViewBag.SoKho" value="0" />
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Tạo Đề Thi Ngay</button>
+            </form>
+        </div>
+    </div>
+</div>

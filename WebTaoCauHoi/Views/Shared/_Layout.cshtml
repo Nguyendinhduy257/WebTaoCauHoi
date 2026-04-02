@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+@{
+    // Lấy tên Controller và Action hiện tại từ thanh địa chỉ
+    var curCtrl = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var curAct = ViewContext.RouteData.Values["Action"]?.ToString();
+
+    // Hàm nhỏ giúp check xem có đúng trang không để active
+    string IsActive(string ctrl, string act)
+    {
+        return (curCtrl == ctrl && curAct == act) ? "bg-primary text-white rounded fw-bold px-3 shadow-sm" : "text-dark";
+    }
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WebTaoCauHoi</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebTaoCauHoi.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles",required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">WebTaoCauHoi</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link @IsActive("GiangVien", "TaoDeThi")"
+                               asp-controller="GiangVien" asp-action="TaoDeThi">Soạn đề thi</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @IsActive("GiangVien", "Index")"
+                               asp-controller="GiangVien" asp-action="Index">Kho câu hỏi</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @IsActive("GiangVien", "PhanLoaiCauHoi")"
+                               asp-controller="GiangVien" asp-action="PhanLoaiCauHoi"> Xếp câu hỏi (Kéo thả)</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - WebTaoCauHoi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

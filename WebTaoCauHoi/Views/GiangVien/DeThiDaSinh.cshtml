@@ -1,0 +1,99 @@
+﻿@model List<WebTaoCauHoi.Models.CauHoi>
+
+@{
+    ViewData["Title"] = "Làm Bài Thi Thử";
+    int dem = 0;
+}
+
+<div class="container" style="max-width: 800px; margin: auto;">
+    <h2 class="text-center text-primary mt-4">📝 ĐỀ THI THỬ TRỰC TUYẾN</h2>
+    <hr />
+
+    <div id="quiz-container">
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var cauHoi in Model)
+            {
+                dem++;
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-header bg-light">
+                        <strong>Câu @dem:</strong> @cauHoi.NoiDungCauHoi
+                        <span class="dap-an-dung" style="display:none">
+                            @{
+                                var dapAnDung = cauHoi.CacDapAn.FirstOrDefault(x => x.LaDapAnDung)?.NoiDung;
+                            }
+                            @dapAnDung
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var da in cauHoi.CacDapAn)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="cau_@cauHoi.Id" value="@da.NoiDung" id="da_@cauHoi.Id@da.NoiDung.GetHashCode()">
+                                <label class="form-check-label" for="da_@cauHoi.Id@da.NoiDung.GetHashCode()">
+                                    @da.NoiDung
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="text-center mb-5">
+                <button onclick="ChamDiem()" class="btn btn-danger btn-lg">
+                    🎯 Nộp bài & Xem điểm
+                </button>
+                <a asp-action="CauHinhDeThi" class="btn btn-secondary btn-lg">🔄 Tạo đề khác</a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">Chưa có câu hỏi nào được chọn.</div>
+        }
+    </div>
+</div>
+
+<script>
+    function ChamDiem() {
+        let diem = 0;
+        let tongCau = @(Model?.Count ?? 0);
+        let cards = document.querySelectorAll(".card");
+
+        cards.forEach(card => {
+            // 1. Lấy đáp án đúng từ thẻ ẩn
+            let dapAnDungText = card.querySelector(".dap-an-dung").innerText.trim();
+
+            // 2. Tìm đáp án người dùng chọn
+            let userChon = card.querySelector("input[type='radio']:checked");
+
+            // Reset màu sắc
+            card.classList.remove("border-success", "border-danger");
+
+            if (userChon) {
+                let giaTriChon = userChon.value.trim();
+                if (giaTriChon === dapAnDungText) {
+                    diem++;
+                    card.classList.add("border", "border-success"); // Khung xanh nếu đúng
+                    userChon.parentElement.innerHTML += ' <span class="badge bg-success">✅ Đúng</span>';
+                } else {
+                    card.classList.add("border", "border-danger"); // Khung đỏ nếu sai
+                    userChon.parentElement.innerHTML += ' <span class="badge bg-danger">❌ Sai</span>';
+                }
+            }
+
+            // Hiện đáp án đúng lên cho xem
+            let inputs = card.querySelectorAll("input");
+            inputs.forEach(inp => {
+                if(inp.value.trim() === dapAnDungText){
+                    inp.parentElement.style.color = "green";
+                    inp.parentElement.style.fontWeight = "bold";
+                    inp.parentElement.innerHTML += " (Đáp án đúng)";
+                }
+                inp.disabled = true; // Khóa không cho chọn lại
+            });
+        });
+
+        alert("Bạn làm đúng " + diem + "/" + tongCau + " câu!");
+        window.scrollTo(0, 0); // Cuộn lên đầu trang
+    }
+</script>

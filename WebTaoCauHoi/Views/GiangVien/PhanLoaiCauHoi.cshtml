@@ -1,0 +1,115 @@
+﻿@* For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Phân Loại câu hỏi";
+    // Ép kiểu Model sang List để dùng vòng lặp
+    var danhSachCauHoi = Model as List<WebTaoCauHoi.Models.CauHoi>;
+}
+
+@section Styles {
+    <link href="~/css/PhanLoai.css" rel="stylesheet" />
+}
+
+<h2 style="text-align:center; margin-top:10px;">Bàn làm việc: Soạn đề thi</h2>
+
+<div class="workspace-container">
+    <input type="hidden" id="link-api-luu" value="@Url.Action("LuuPhanLoai", "GiangVien")" />
+    <!--Bắt đầu thuật toán AI di truyền ( Genetic Algorithm ) -->
+    <div style="text-align:center; margin-bottom: 20px;">
+        <form asp-controller="GiangVien" asp-action="PhanLoaiBangDiTruyen" method="post">
+            <button type="submit" style="padding: 12px 24px; background: #28a745; color:white; border: none; border-radius:8px; cursor:pointer; font-weight:bold; font-size: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                🧬 Chạy Thuật Toán Di Truyền (GA) Phân Loại Tự Động
+            </button>
+        </form>
+    </div>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div style="text-align:center; color: #d63384; font-weight: bold; margin-bottom: 20px; font-size: 18px;">
+            @TempData["ThongBao"]
+        </div>
+    }
+    <div class="source-zone" id="source-zone">
+        @{
+            // Lọc ra những câu AI chưa đụng tới hoặc mới nhập vào
+            var cauHoiChuaPhanLoai = danhSachCauHoi?.Where(x => string.IsNullOrEmpty(x.MucDo)).ToList() ?? new List<WebTaoCauHoi.Models.CauHoi>();
+        }
+        <div class="zone-title">Câu hỏi chờ phân loại (@cauHoiChuaPhanLoai.Count câu)</div>
+
+        @if (cauHoiChuaPhanLoai.Count > 0)
+        {
+            foreach (var item in cauHoiChuaPhanLoai)
+            {
+                <div class="question-card" draggable="true" id="q-@item.Id">
+                    <strong>#@item.Id:</strong> @item.NoiDungCauHoi
+                </div>
+            }
+        }
+        else if (danhSachCauHoi == null || danhSachCauHoi.Count == 0)
+        {
+            <p style="color:red; text-align:center">
+                Chưa có câu hỏi nào! <br />
+                <a asp-controller="GiangVien" asp-action="TaoDeThi">Đi nhập thêm</a>
+            </p>
+        }
+        else
+        {
+            <p style="color:green; text-align:center; margin-top: 20px; font-weight: bold;">
+                🎉 AI đã phân loại hết 100% dữ liệu!
+            </p>
+        }
+    </div>
+
+    <div class="target-container">
+
+        <div class="drop-zone zone-easy" data-level="De">
+            <div class="zone-title text-success">🟢 Dễ</div>
+            @{
+                var cauHoiDe = danhSachCauHoi?.Where(x => x.MucDo == "De").ToList() ?? new List<WebTaoCauHoi.Models.CauHoi>();
+                foreach (var item in cauHoiDe)
+                {
+                    <div class="question-card" draggable="true" id="q-@item.Id" style="border-left: 4px solid #28a745;">
+                        <strong>#@item.Id:</strong> @item.NoiDungCauHoi
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="drop-zone zone-medium" data-level="TrungBinh">
+            <div class="zone-title text-warning" style="color:#ff9800">🟡 Trung Bình</div>
+            @{
+                var cauHoiTB = danhSachCauHoi?.Where(x => x.MucDo == "TrungBinh").ToList() ?? new List<WebTaoCauHoi.Models.CauHoi>();
+                foreach (var item in cauHoiTB)
+                {
+                    <div class="question-card" draggable="true" id="q-@item.Id" style="border-left: 4px solid #ff9800;">
+                        <strong>#@item.Id:</strong> @item.NoiDungCauHoi
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="drop-zone zone-hard" data-level="Kho">
+            <div class="zone-title text-danger" style="color: #f44336">🔴 Khó</div>
+            @{
+                var cauHoiKho = danhSachCauHoi?.Where(x => x.MucDo == "Kho").ToList() ?? new List<WebTaoCauHoi.Models.CauHoi>();
+                foreach (var item in cauHoiKho)
+                {
+                    <div class="question-card" draggable="true" id="q-@item.Id" style="border-left: 4px solid #dc3545;">
+                        <strong>#@item.Id:</strong> @item.NoiDungCauHoi
+                    </div>
+                }
+            }
+        </div>
+
+    </div>
+
+    <div style="text-align:right">
+        <button onclick="LuuKetQua()" style="padding: 10px 20px; background: #007bff; color:white; border: none; border-radius:4px; cursor:pointer">
+            💾 Lưu chốt sổ & Chuyển sang Tạo đề thi
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/phan-loai.js" asp-append-version="true"></script>
+}

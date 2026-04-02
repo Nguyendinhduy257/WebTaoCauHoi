@@ -1,0 +1,122 @@
+﻿/* wwwroot/css/GiangVienIndex.css */
+
+/* 1. KHU VỰC TIÊU ĐỀ (Header) */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #eee;
+}
+
+    .page-header h2 {
+        margin: 0;
+        color: #333;
+        font-size: 1.5rem;
+    }
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* 2. STYLE CHO BẢNG */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.95rem;
+}
+
+    .custom-table th,
+    .custom-table td {
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .custom-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        color: #444;
+    }
+
+    .custom-table tr:hover {
+        background-color: #f1f1f1;
+    }
+
+/* 3. STYLE CHO NÚT BẤM */
+.action-btn {
+    display: inline-block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: white;
+    background-color: #007bff; /* Xanh dương */
+    border-radius: 5px;
+    font-weight: 500;
+    transition: 0.2s;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .action-btn:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+
+/* Nút phụ */
+.btn-secondary {
+    background-color: #6c757d;
+}
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+/* Nút xóa màu đỏ */
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+    display: none; /* Mặc định ẩn */
+    margin-left: 10px;
+}
+
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+
+/* Style cho Checkbox */
+.check-col {
+    width: 40px;
+    text-align: center !important;
+}
+
+input[type="checkbox"] {
+    transform: scale(1.2);
+    cursor: pointer;
+}
+
+/* --- Quan trọng: STYLE DANH SÁCH ĐÁP ÁN --- */
+.answer-list div {
+    margin-bottom: 5px;
+    font-family: monospace; /* Font kiểu code cho dễ nhìn số 1/0 */
+    font-size: 0.95rem;
+}
+
+/* Class cho đáp án đúng (1.) */
+.correct {
+    color: #006400; /* Xanh lá đậm */
+    font-weight: bold;
+    background-color: #e8f5e9; /* Nền xanh nhạt */
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* Class cho đáp án sai (0.) */
+.wrong {
+    color: #666; /* Màu xám */
+    padding: 2px 6px; /* Padding để thẳng hàng với dòng trên */
+}
