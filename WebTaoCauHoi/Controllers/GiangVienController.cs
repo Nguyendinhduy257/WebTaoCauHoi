@@ -268,24 +268,32 @@ namespace WebTaoCauHoi.Controllers
         }
 
         [HttpPost]
-        public IActionResult PhanLoaiBangDiTruyen()
+        public IActionResult PhanLoaiBangDiTruyen([FromBody] List<int> idsCanPhanLoai)
         {
-            List<CauHoi> danhSachCanPhanLoai = new List<CauHoi>();
-            foreach (var q in _NganHangCauHoi)
-            {
-                if (string.IsNullOrEmpty(q.MucDo))
-                {
-                    danhSachCanPhanLoai.Add(q);
-                }
-            }
+            //List<CauHoi> danhSachCanPhanLoai = new List<CauHoi>();
+            //foreach (var q in _NganHangCauHoi)
+            //{
+            //    if (string.IsNullOrEmpty(q.MucDo))
+            //    {
+            //        danhSachCanPhanLoai.Add(q);
+            //    }
+            //}
+
+            //int soLuongCauHoi = danhSachCanPhanLoai.Count;
+
+            //if (soLuongCauHoi == 0)
+            //{
+            //    TempData["ThongBao"] = "Tất cả câu hỏi đã được phân loại!";
+            //    return RedirectToAction("PhanLoaiCauHoi");
+            //}
+            // Lấy ra các đối tượng câu hỏi dựa trên danh sách ID gửi lên
+            List<CauHoi> danhSachCanPhanLoai = _NganHangCauHoi
+                .Where(x => idsCanPhanLoai.Contains(x.Id))
+                .ToList();
 
             int soLuongCauHoi = danhSachCanPhanLoai.Count;
 
-            if (soLuongCauHoi == 0)
-            {
-                TempData["ThongBao"] = "Tất cả câu hỏi đã được phân loại!";
-                return RedirectToAction("PhanLoaiCauHoi");
-            }
+            if (soLuongCauHoi == 0) return Json(new List<object>());
 
             // Cấu hình thông số Tiến hóa
             int POPULATION_SIZE = 50;
@@ -428,7 +436,14 @@ namespace WebTaoCauHoi.Controllers
             }
 
             TempData["ThongBao"] = $"Thuật toán Di truyền đã hoàn tất tiến hóa và phân loại {soLuongCauHoi} câu hỏi!";
-            return RedirectToAction("PhanLoaiCauHoi");
+            //return RedirectToAction("PhanLoaiCauHoi");
+            // Sau khi đã gán MucDo cho danh sách:
+            var ketQua = danhSachCanPhanLoai.Select(q => new {
+                id = "q-" + q.Id, // Khớp với ID "q-123" trong HTML
+                mucDo = q.MucDo
+            }).ToList();
+
+            return Json(ketQua); // Trả về danh sách để JS xử lý hiệu ứng
         }
 
         // HÀM TÍNH ĐIỂM FITNESS (Định hướng tìm kiếm)

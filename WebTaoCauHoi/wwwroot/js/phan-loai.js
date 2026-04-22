@@ -1,4 +1,54 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+﻿// Khai báo biến độ trễ theo yêu cầu
+const DELAY_EACH_QUESTION_MS = 500;
+
+//const DELAY_EACH_QUESTION_MS = 500;
+
+function BatDauPhanLoaiAI() {
+    // 1. Thu thập danh sách ID đang nằm trong bảng "Chờ phân loại"
+    const sourceZone = document.getElementById('source-zone');
+    const cardsInSource = sourceZone.querySelectorAll('.question-card');
+
+    const ids = Array.from(cardsInSource).map(card =>
+        parseInt(card.id.replace('q-', ''))
+    );
+
+    if (ids.length === 0) {
+        alert("Không còn câu hỏi nào trong bảng chờ để phân loại!");
+        return;
+    }
+
+    const urlApi = document.getElementById('link-api-ai').value;
+
+    // 2. Gửi danh sách ID này lên cho AI xử lý
+    fetch(urlApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ids) // Gửi mảng ID
+    })
+        .then(response => response.json())
+        .then(data => {
+            data.forEach((item, index) => {
+                setTimeout(() => {
+                    const card = document.getElementById(item.id);
+                    let targetZone;
+
+                    if (item.mucDo === "De") targetZone = document.querySelector('.zone-easy');
+                    else if (item.mucDo === "TrungBinh") targetZone = document.querySelector('.zone-medium');
+                    else if (item.mucDo === "Kho") targetZone = document.querySelector('.zone-hard');
+
+                    if (card && targetZone) {
+                        targetZone.appendChild(card);
+                        // Cập nhật lại màu sắc tương ứng
+                        if (item.mucDo === "De") card.style.borderLeft = "4px solid #28a745";
+                        if (item.mucDo === "TrungBinh") card.style.borderLeft = "4px solid #ff9800";
+                        if (item.mucDo === "Kho") card.style.borderLeft = "4px solid #dc3545";
+                    }
+                }, index * DELAY_EACH_QUESTION_MS);
+            });
+        })
+        .catch(error => console.error('Lỗi AI:', error));
+}
+document.addEventListener("DOMContentLoaded", function () {
     // ============================================
     // PHẦN 1: XỬ LÝ KÉO THẢ (DRAG & DROP)
     // ============================================
@@ -44,6 +94,10 @@
             // Chuyển vị trí thẻ
             if (draggable) {
                 zone.appendChild(draggable);
+                //Nếu kéo về bảng "Chờ phân loại"(source - zone), xóa bỏ border màu
+                if (zone.classList.contains('source-zone')) {
+                    draggable.style.borderLeft = "none";
+                }
             }
         });
     });
@@ -91,11 +145,11 @@ function LuuKetQua() {
     })
         .then(response => {
             if (response.ok) {
-                alert("✅ Đã lưu phân loại thành công!");
+                alert(" Đã lưu phân loại thành công!");
                 //chuyển sang mục tạo đề thi
                 window.location.href = '/GiangVien/CauHinhDeThi';
             }
-            else alert("❌ Lỗi khi lưu dữ liệu!");
+            else alert(" Lỗi khi lưu dữ liệu!");
         })
         .catch(error => console.error('Lỗi:', error));
 }
